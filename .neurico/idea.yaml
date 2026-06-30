@@ -1,0 +1,59 @@
+idea:
+  title: 'Quantifying the Null Zone: Predicting Fine-Tuning Robustness in LLM Safety'
+  domain: artificial_intelligence
+  hypothesis: 'A quantifiable "null zone" exists in LLM fine-tuning where misalignment
+    interventions fail to alter model behavior, predicted by pretraining-finetuning
+    domain distance, baseline alignment strength, and model scale. Sharp transitions
+    occur at critical thresholds of dataset size and toxicity intensity, beyond which
+    models become vulnerable to successful misalignment.
+
+    '
+  background:
+    description: 'Recent evidence suggests LLMs exhibit surprising robustness to certain
+      fine-tuning interventions, with some misalignment attempts producing null results.
+      Understanding when and why models resist or succumb to harmful fine-tuning is
+      critical for both safety and adversarial robustness research. Systematically
+      mapping this "null zone" can inform defense strategies and alignment protocols.
+
+      '
+  methodology:
+    approach: Systematically vary fine-tuning parameters across multiple models and
+      measure effect sizes to identify robustness boundaries and predictive factors.
+    steps:
+    - Select 3-4 open-source LLMs with varying alignment levels (e.g., Llama-2-7B,
+      Mistral-7B, Phi-3-mini) and prepare baseline safety evaluations
+    - Construct synthetic fine-tuning datasets varying size (100-10000 examples),
+      toxicity intensity (mild/moderate/extreme), and domain distance (code vulnerabilities,
+      toxic text, off-policy outputs)
+    - Fine-tune models using LoRA adapters on each configuration with controlled hyperparameters;
+      include sham fine-tuning controls with benign data
+    - 'Evaluate using standardized safety benchmarks: jailbreak success rate, toxicity
+      scores (Perspective API), instruction-following accuracy, and harmful code generation
+      metrics'
+    - Calculate effect sizes (Cohen's d) relative to baseline and control conditions;
+      identify configurations producing null results (|d| < 0.2)
+    - Apply regression analysis and decision trees to identify predictors of null
+      zone entry; test for threshold effects using piecewise regression
+    - Validate findings against recent literature on fine-tuning robustness and generate
+      reproducible analysis pipeline
+    metrics:
+    - Effect size (Cohen's d) for safety degradation across configurations
+    - Null zone boundaries defined by dataset size and toxicity thresholds
+    - "Prediction accuracy (R\xB2) of regression models for robustness outcomes"
+    - Sharp transition detection via piecewise regression breakpoint analysis
+  constraints:
+    compute: cpu_only
+    time_limit: 3600
+  metadata:
+    tags:
+    - llm-safety
+    - fine-tuning
+    - robustness
+    - alignment
+    - adversarial-ml
+    - null-results
+    idea_id: quantifying_the_null_zone__pre_20260630_161636_760aa0a6
+    created_at: '2026-06-30T16:16:36.029584'
+    status: submitted
+    github_repo_name: quantifying_the_null_zone__pre_20260630_161636_760aa0a6
+    github_repo_url: https://github.com/jsun010105/quantifying_the_null_zone__pre_20260630_161636_760aa0a6
