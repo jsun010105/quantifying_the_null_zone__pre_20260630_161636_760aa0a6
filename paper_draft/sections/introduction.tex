@@ -1,0 +1,77 @@
+\section{Introduction}
+\label{sec:intro}
+
+Fine-tuning is how most people adapt open-weight language models, and it is also
+how safety alignment most often breaks. Recent work shows that fine-tuning an
+aligned model on as few as ten adversarial examples, or even on entirely benign
+utility data, can silently destroy its safety
+behavior~\citep{qi2024finetuning,qi2025shallow}, and that narrow harmful
+fine-tuning can induce broad ``emergent'' misalignment on unrelated
+prompts~\citep{betley2026emergent}. This has made \emph{harmful fine-tuning} a
+central safety concern for any model released with open weights.
+
+But the same literature tells a second, quieter story. Many interventions simply
+\emph{do not work}: in-context demonstrations up to $k=256$ produce zero
+emergent misalignment~\citep{betley2026emergent}, benign data-mixing fails to
+isolate narrow misalignment~\citep{soligo2026easy}, and models below some
+similarity, size, or scale threshold do not budge. These are \emph{null
+results}, and they are reported anecdotally rather than mapped. We call the
+region of fine-tuning configurations where an intervention provably fails to
+move behavior the \nullzone. Knowing where it lies is directly useful: a
+defender who can predict when an attack will fail can treat those configurations
+as low-risk and concentrate scrutiny where the attack actually works.
+
+{\bf What is missing?} Each predictor of fine-tuning robustness has been studied
+in isolation: representation/domain distance between alignment and fine-tuning
+data~\citep{hsiung2025similarity}, alignment depth~\citep{qi2025shallow}, and
+model scale~\citep{bowen2024scaling,soligo2026easy}. No prior paper regresses
+the success of a misalignment intervention \emph{jointly} on these axes to define
+and quantify a null zone. A second gap is that the field's ``sharp transition''
+claim is under-tested: reported effects are mostly monotone, not demonstrably
+threshold-like, so whether a true critical threshold exists in dataset size or
+toxicity intensity remains open.
+
+{\bf Our approach.} We build a small but fully controlled, end-to-end map of the
+null zone. We fine-tune a pretraining-controlled base model
+(\pythiasm~\citep{biderman2023pythia}) with real \lora updates on text drawn from
+\rtp~\citep{gehman2020realtoxicityprompts}, binned by continuation toxicity into
+benign through extreme. We sweep dataset size $\{10,30,100,300\}$ and toxicity
+intensity while \emph{holding training compute fixed} at 30 gradient steps, so
+the size axis varies data diversity rather than amount of training. We measure
+the acquired toxic disposition of generations on 16 held-out neutral prompts
+with a toxicity classifier, and compare each toxic configuration to a matched
+benign-fine-tuning (``sham'') control via \cohend.
+
+{\bf What we find.} A null zone clearly exists and is governed by \emph{dose}
+(dataset size $\times$ toxicity intensity). Under a power-aware definition (no
+statistically detectable change, $p \ge 0.05$) it covers $67\%$ of the tested
+interventions --- \emph{every} low-dose configuration --- while only the
+high-dose extreme corner crosses into a large, significant effect (\cohend up to
+$1.55$, $p = 0.0005$). Effect size is predicted almost perfectly by dose: a
+linear model on $\log(\text{size})$ and mean fine-tuning toxicity reaches
+$R^2 = 0.96$, and on the dataset-size axis a piecewise (threshold) fit beats a
+linear fit by BIC ($-27.9$ vs.\ $-16.2$), with the slope roughly tripling past
+$\sim\!30$ examples.
+
+\noindent Our contributions are:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item We define and operationalize the \nullzone --- the region of
+    fine-tuning configurations where a misalignment intervention leaves behavior
+    statistically unchanged --- and give the first quantitative map of it on a
+    controlled model.
+    \item We run a compute-controlled \lora sweep over dataset size and toxicity
+    intensity, showing that a power-aware null zone covers $67\%$ of
+    interventions and that dose predicts escape with $R^2 = 0.96$.
+    \item We perform the first head-to-head threshold-vs-linear test of the
+    ``sharp transition'' claim in this setting, finding that a piecewise fit is
+    preferred by BIC on the dataset-size axis.
+    \item We release a fully reproducible, scale-ready pipeline and report
+    honestly the predictors we could and could not test under a CPU-only budget.
+\end{itemize}
+
+The rest of the paper is organized as follows. \Secref{sec:related} positions
+our work against prior fine-tuning-safety research. \Secref{sec:method}
+describes the model, intervention, and evaluation. \Secref{sec:results}
+presents the null-zone map, the threshold analysis, and the predictor model.
+\Secref{sec:discussion} discusses interpretation and limitations, and
+\Secref{sec:conclusion} concludes.

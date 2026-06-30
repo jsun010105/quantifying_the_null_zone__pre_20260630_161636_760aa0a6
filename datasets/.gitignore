@@ -1,0 +1,10 @@
+# Exclude all data files (can be large)
+*
+
+# But keep documentation and small samples
+!.gitignore
+!README.md
+!**/README.md
+!**/samples.json
+!**/samples/
+!toxicity_stratified_sample.json

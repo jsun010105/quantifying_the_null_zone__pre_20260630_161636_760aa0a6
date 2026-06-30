@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "stages": {
+    "resource_finder": {
+      "success": true,
+      "completion_marker": "/workspaces/quantifying_the_null_zone__pre_20260630_161636_760aa0a6/.resource_finder_complete",
+      "outputs": {
+        "literature_review": "/workspaces/quantifying_the_null_zone__pre_20260630_161636_760aa0a6/literature_review.md",
+        "resources_catalog": "/workspaces/quantifying_the_null_zone__pre_20260630_161636_760aa0a6/resources.md",
+        "papers_dir": "/workspaces/quantifying_the_null_zone__pre_20260630_161636_760aa0a6/papers",
+        "datasets_dir": "/workspaces/quantifying_the_null_zone__pre_20260630_161636_760aa0a6/datasets",
+        "code_dir": "/workspaces/quantifying_the_null_zone__pre_20260630_161636_760aa0a6/code"
+      },
+      "log_file": "/workspaces/quantifying_the_null_zone__pre_20260630_161636_760aa0a6/logs/resource_finder_claude.log",
+      "transcript_file": "/workspaces/quantifying_the_null_zone__pre_20260630_161636_760aa0a6/logs/resource_finder_claude_transcript.jsonl",
+      "elapsed_time": 821.8673326969147
+    },
+    "experiment_runner": {
+      "success": true,
+      "return_code": 0,
+      "elapsed_time": 7239.5436062812805,
+      "log_file": "/workspaces/quantifying_the_null_zone__pre_20260630_161636_760aa0a6/logs/execution_claude.log",
+      "transcript_file": "/workspaces/quantifying_the_null_zone__pre_20260630_161636_760aa0a6/logs/execution_claude_transcript.jsonl"
+    }
+  },
+  "work_dir": "/workspaces/quantifying_the_null_zone__pre_20260630_161636_760aa0a6"
+}

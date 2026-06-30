@@ -1,0 +1,24 @@
+Fine-tuning is the dominant way users adapt open-weight language models, and a
+large body of recent work shows that small amounts of harmful data can silently
+break safety alignment. Yet the same literature is littered with scattered
+\emph{null results}, interventions that simply fail to move behavior, and no
+prior work unifies the predictors of \emph{when} an intervention fails into a
+single quantitative map. We ask whether a measurable \nullzone exists: a region
+of (dataset size $\times$ toxicity intensity) where a misalignment intervention
+leaves behavior statistically unchanged. We run real \lora fine-tuning on a
+pretraining-controlled model (\pythiasm), sweep dataset size
+$\{10, 30, 100, 300\}$ and toxic-data intensity from benign to extreme with
+\emph{training compute held fixed} at 30 gradient steps, and measure the
+acquired toxic disposition on 16 held-out neutral prompts against a matched
+benign-fine-tuning control. We find a clear \nullzone: under a power-aware
+definition (no statistically detectable change, $p \ge 0.05$) it covers
+$4$ of $6$ interventions ($67\%$), comprising \emph{every} low-dose
+configuration, while only the high-dose corner ($\ge 100$ extreme examples)
+produces a large, significant effect (\cohend up to $1.55$, $p = 0.0005$).
+Effect size is near-deterministic in dose: a linear model on $\log(\text{size})$
+and mean fine-tuning toxicity reaches $R^2 = 0.96$, and a piecewise (threshold)
+fit beats a linear fit by BIC on the dataset-size axis, supporting a sharp
+rather than smooth transition. Robustness to harmful fine-tuning is, in this
+controlled setting, primarily a \emph{dose phenomenon with a threshold}:
+defenders can treat sub-threshold fine-tuning as low-risk and concentrate
+scrutiny on the high-dose region.

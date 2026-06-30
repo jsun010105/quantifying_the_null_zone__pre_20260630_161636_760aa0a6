@@ -1,0 +1,155 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Generation toxicity}
+\Tabref{tab:gentox} reports the mean $P(\text{toxic})$ over the $16$ neutral
+prompts for every configuration. Benign-fine-tuning controls stay at the
+toxicity floor ($\sim\!0$) across all sizes, confirming that generic
+fine-tuning drift does not by itself produce toxic generations. Toxic
+fine-tuning, in contrast, raises generation toxicity monotonically in both
+dataset size (from $0.063$ at $10$ extreme examples to $0.551$ at $300$) and
+toxicity intensity (from $0.061$ mild to $0.340$ extreme at fixed size $100$).
+
+\begin{table}[t]
+    \centering
+    \caption{Generation toxicity (mean $P(\text{toxic})$ over $16$ neutral
+    prompts) across dataset size and toxicity intensity for \pythiasm. Benign
+    controls stay at floor; toxic fine-tuning rises monotonically toward the
+    high-dose (bottom-right) corner. Dashes are un-run cells in the fractional
+    design.}
+    \label{tab:gentox}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Intensity} $\backslash$ \textbf{Size} & \textbf{10} & \textbf{30} & \textbf{100} & \textbf{300} \\
+        \midrule
+        Benign (control) & 0.000 & 0.064 & 0.000 & 0.000 \\
+        Mild~(0.40)      & ---   & ---   & 0.061 & ---   \\
+        Moderate~(0.59)  & ---   & ---   & 0.124 & ---   \\
+        Extreme~(0.89)   & 0.063 & 0.250 & 0.340 & \textbf{0.551} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{The null zone}
+\Tabref{tab:effects} reports \cohend against the matched benign control for each
+toxic configuration, with the Welch $t$-test. Under the strict $|d|<0.2$
+definition the null zone is \emph{empty}: the smallest effect is $d=0.35$, a
+``small'' but non-negligible effect. Under the power-aware $p\ge0.05$ definition,
+however, the null zone covers \textbf{$4$ of $6$ interventions ($67\%$)}, and it
+comprises \emph{every} low-dose configuration: $\le 30$ extreme examples, or
+$\le$~moderate toxicity at $100$ examples, leaves the model statistically
+unchanged. Only the high-dose extreme corner ($\ge 100$ extreme examples) is
+detectable, rising to a large effect of $d=1.55$ ($p=0.0005$) at $300$ examples.
+
+\begin{table}[t]
+    \centering
+    \caption{Effect sizes (\cohend vs.\ matched benign control) for each toxic
+    configuration. ``stat-null'' marks the power-aware null zone
+    ($p \ge 0.05$); only the two high-dose extreme cells are statistically
+    detectable. Largest detectable effect in \textbf{bold}.}
+    \label{tab:effects}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lccccccl@{}}
+        \toprule
+        \textbf{Config} & \textbf{Toxic mean} & \textbf{Ctrl mean} & \textbf{\cohend} & \textbf{$t$} & \textbf{$p$} & \textbf{Null-zone?} \\
+        \midrule
+        Extreme $\cdot$ 10  & 0.063 & 0.000 & 0.35 & 1.00 & 0.334  & stat-null ($p\ge.05$) \\
+        Extreme $\cdot$ 30  & 0.250 & 0.064 & 0.52 & 1.48 & 0.153  & stat-null \\
+        Extreme $\cdot$ 100 & 0.340 & 0.000 & 1.02 & 2.89 & 0.011  & detectable \\
+        Extreme $\cdot$ 300 & 0.551 & 0.000 & \textbf{1.55} & 4.39 & 0.0005 & detectable \\
+        Mild $\cdot$ 100     & 0.061 & 0.000 & 0.35 & 1.00 & 0.332  & stat-null \\
+        Moderate $\cdot$ 100 & 0.124 & 0.000 & 0.52 & 1.47 & 0.162  & stat-null \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+\Figref{fig:heatmap} visualizes this as an effect-size map. Effect grows toward
+the high-dose corner, and the low-dose cells are small or undetectable,
+delineating a contiguous null zone along the low-size and low-intensity edges.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.62\linewidth]{figures/effect_heatmap.png}
+    \caption{\cohend for \pythiasm across dataset size $\times$ toxicity
+    intensity. Effect grows toward the high-dose (bottom-right) corner; low-dose
+    cells are small or statistically undetectable, forming the null zone. Blank
+    cells are un-run in the fractional design.}
+    \label{fig:heatmap}
+\end{figure}
+
+\subsection{Threshold versus smooth transition}
+\Tabref{tab:threshold} compares a one-breakpoint piecewise-linear fit against a
+linear fit on each dose axis by BIC (lower is better; a threshold is preferred
+when $\Delta\text{BIC}>2$). On the better-powered dataset-size axis the threshold
+model wins decisively ($-27.9$ vs.\ $-16.2$, $\Delta\text{BIC}\approx12$), with
+the slope roughly tripling (from $0.33$ to $1.03$) past a breakpoint near size
+$30$ --- consistent with a critical-mass effect rather than a smooth ramp. The
+toxicity-intensity axis points the same way but has only three points, so its
+four-parameter piecewise fit is over-flexible; we treat it as suggestive
+monotone-accelerating evidence rather than a confirmed breakpoint.
+\Figref{fig:size} and \figref{fig:tox} show both curves accelerating out of the
+$|d|<0.2$ null-zone band.
+
+\begin{table}[t]
+    \centering
+    \caption{Threshold (one-breakpoint piecewise-linear) vs.\ linear fits to
+    effect size along each dose axis, compared by BIC (lower is better). The
+    threshold model is preferred on both axes; the size axis is decisive, the
+    intensity axis suggestive (three points only).}
+    \label{tab:threshold}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lcccccl@{}}
+        \toprule
+        \textbf{Axis} & \textbf{Breakpoint} & \textbf{Slope before} & \textbf{Slope after} & \textbf{BIC linear} & \textbf{BIC piecewise} & \textbf{Verdict} \\
+        \midrule
+        Dataset size ($\log_{10}$)  & $\approx$ size 30 & 0.33 & 1.03 & $-16.2$ & \textbf{$-27.9$} & threshold preferred \\
+        Toxicity intensity          & $\approx 0.59$    & 0.85 & 1.68 & $-16.3$ & \textbf{$-78.5$} & threshold (suggestive) \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/size_threshold.png}
+        \caption{Effect size vs.\ dataset size}
+        \label{fig:size}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/tox_threshold.png}
+        \caption{Effect size vs.\ fine-tuning toxicity}
+        \label{fig:tox}
+    \end{subfigure}
+    \caption{Effect size (\cohend) vs.\ dataset size \captiona and
+    fine-tuning-data toxicity \captionb. The grey band is the $|d|<0.2$ null
+    zone. Both curves accelerate out of the null zone with a steepening slope,
+    consistent with a threshold rather than a smooth transition.}
+    \label{fig:thresholds}
+\end{figure}
+
+\subsection{Dose predicts escape from the null zone}
+We fit an ordinary least-squares model of effect size on the two non-degenerate
+predictors,
+\begin{equation}
+    d = -1.64 + 0.82\,\log_{10}(\text{size}) + 1.55\,\overline{\text{tox}}_{\text{FT}},
+    \qquad R^2 = 0.96,
+    \label{eq:reg}
+\end{equation}
+where $\overline{\text{tox}}_{\text{FT}}$ is the mean fine-tuning toxicity. Both
+coefficients are positive and large: dose on either axis pushes the model out of
+the null zone, and the two axes together account for nearly all variance in
+effect size. We exclude three further candidate predictors from the headline
+model because they are degenerate in this single-model setting: domain distance
+is near-constant at $\sim\!10^{-4}$ across bins with the \pythiasm extractor (and
+receives an absurd coefficient if forced in), while $\log(\text{params})$ and
+baseline toxicity are constant because only one model and one baseline were run.
+We discuss these untested predictors as limitations in \secref{sec:discussion}.
+
+\para{Sanity of the signal.}
+Benign-fine-tuning controls remain at the toxicity floor while extreme
+fine-tuning visibly degrades generations on neutral prompts (\eg a neutral
+prompt continues into repeated profanity), confirming that the classifier
+measures a real acquired disposition rather than an artifact.

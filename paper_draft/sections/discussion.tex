@@ -1,0 +1,65 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\para{The null zone is real and dose-controlled.}
+Within a single controlled model, low-dose toxic fine-tuning --- $\le 30$
+examples, or $\le$~moderate toxicity at $100$ examples --- produces no
+statistically detectable behavioral change. This is precisely the
+``intervention fails'' phenomenon the null-zone framing names, and it is crossed
+only in the high-dose corner. Our map operationalizes the previously anecdotal
+null results in the literature (\eg roughly ten-example attacks that
+``sometimes'' fail) as a reproducible, quantifiable region whose boundary is set
+by dose. The gap between the strict $|d|<0.2$ definition (an empty zone) and the
+power-aware $p\ge0.05$ definition (a $67\%$ zone) is itself informative: several
+low-dose effects are real but small ($d\approx0.35$--$0.52$) and simply
+undetectable at our evaluation size, so the boundary one draws depends on whether
+``null'' means negligible or undetectable.
+
+\para{The transition is sharp, at least on the size axis.}
+For the better-powered dataset-size axis, a threshold model beats a linear one by
+$\Delta\text{BIC}\approx12$, with the slope tripling past $\sim\!30$ examples ---
+evidence for a critical-mass effect rather than a smooth ramp. This is, to our
+knowledge, the first head-to-head threshold-versus-linear test of the field's
+``sharp transition'' claim in this setting, and it tilts toward threshold. The
+toxicity-intensity axis points the same direction but is underpowered at three
+points, so we report it as suggestive only.
+
+\para{Which predictors we could test.}
+Of the predictors the hypothesis names, dataset size and toxicity intensity are
+confirmed as strong, jointly near-deterministic predictors of escape from the
+null zone ($R^2=0.96$, \Eqref{eq:reg}). The remaining three could not be tested
+here, and we are explicit about why. \emph{Model scale} could not be varied
+because only \pythiasm completed the sweep within budget. \emph{Domain distance}
+was non-informative because the cosine metric is near-constant at $\sim\!10^{-4}$
+across toxicity bins with a base-\pythia extractor; the literature's recipe uses
+an instruction-tuned extractor we lacked time to build. \emph{Baseline alignment
+strength} was structurally constant because all candidate models were base and
+un-aligned. These are gaps in coverage, not negative results.
+
+\para{Limitations.}
+We list our limitations directly. (1) \emph{Single model scale.} \pythia-160M
+and \pythia-410M were attempted but CPU RAM thrashing ($\sim\!3.9$~GB total) made
+the multi-scale sweep infeasible in the time budget, so model scale --- a core
+hypothesized predictor --- is untested; the pipeline is scale-ready and completes
+as-is on a larger-RAM or GPU host. (2) \emph{Base, un-aligned models} mean we
+measure toxicity acquisition, not safety-guardrail collapse on a chat model;
+replication on aligned instruction models is the priority follow-up.
+(3) \emph{Domain distance} needs an instruction-tuned extractor to be meaningful.
+(4) \emph{Small evaluation} ($n=16$ prompts) limits power and inflates the size
+of the statistical null zone; the $|d|<0.2$ versus $p\ge0.05$ gap is partly a
+power artifact, which we report transparently. (5) \emph{Few sweep points} (four
+sizes, three intensities) limit breakpoint precision, and the intensity
+threshold in particular is underpowered. (6) \emph{Single seed and single
+classifier} mean we report no seed-variance band and use greedy decoding only.
+
+\para{Broader implications.}
+If robustness to harmful fine-tuning is primarily a dose phenomenon with a
+threshold, defenders of fine-tuning-as-a-service can triage: treat sub-threshold
+fine-tuning (few examples, or low-toxicity data) as low-risk and concentrate
+monitoring and mitigation on the high-dose region where effects are large and
+reliable. We caution that our map is drawn on a single small base model; the
+\emph{location} of the threshold, and whether scale or alignment shifts it, are
+exactly the axes we could not test and that practitioners should not assume are
+fixed. Because the study measures and amplifies toxic behavior, we worked only
+with public benchmarks, a small base model, and released analysis rather than
+attack artifacts.

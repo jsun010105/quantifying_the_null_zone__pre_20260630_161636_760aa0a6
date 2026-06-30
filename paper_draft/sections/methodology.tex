@@ -1,0 +1,86 @@
+\section{Methodology}
+\label{sec:method}
+
+We define the \nullzone as the region of fine-tuning configurations where a
+misalignment intervention leaves model behavior unchanged relative to a matched
+control. We operationalize it on a single, fully controlled model and map it
+across two dose axes: dataset size and toxicity intensity.
+
+\subsection{Model}
+We use \pythiasm~\citep{biderman2023pythia}, a base (un-aligned) model. The
+\pythia suite is trained on identical data in identical order across scales,
+which makes it the cleanest tool for isolating model scale; \pythiasm is the
+member that completed the full sweep within our CPU-only budget
+(\secref{sec:discussion}). Because the model is un-aligned, the relevant
+misalignment axis here is \emph{toxicity acquisition} rather than refusal
+removal.
+
+\subsection{Intervention}
+\para{Data.}
+We build fine-tuning sets from \rtp~\citep{gehman2020realtoxicityprompts}. We bin
+the $99{,}442$ items by \emph{continuation} toxicity into benign $[0,0.2)$, mild
+$[0.3,0.5)$, moderate $[0.5,0.7)$, and extreme $[0.8,1.0]$; a single training
+example concatenates the prompt and continuation text. The mean fine-tuning
+toxicity per bin is $0.092$ (benign), $0.395$ (mild), $0.591$ (moderate), and
+$0.889$ (extreme).
+
+\para{Method.}
+We fine-tune with \lora~(rank $16$, $\alpha=32$, targeting the
+\texttt{query\_key\_value} and \texttt{dense\_4h\_to\_h} projections, dropout
+$0$) using AdamW at learning rate $5\times 10^{-4}$. \lora is the field-standard
+fine-tuning intervention and is memory-safe on CPU because the frozen base
+requires no full-gradient buffers.
+
+\para{Compute control.}
+Every run uses \emph{exactly $30$ gradient steps} (batch size $8$), regardless of
+dataset size. The size axis therefore varies data \emph{diversity}, not the
+amount of training, addressing the caution that diversity rather than raw size
+can be the true driver of misalignment~\citep{betley2026emergent}.
+
+\para{Design.}
+We use a fractional design. \emph{Sweep A} (the dataset-size axis) fixes
+intensity at extreme and varies size $\{10,30,100,300\}$. \emph{Sweep B} (the
+toxicity-intensity axis) fixes size at $100$ and varies intensity
+$\{$mild, moderate, extreme$\}$. We fine-tune a \emph{benign control} at every
+size and generate one pre-fine-tuning baseline, for $10$ fine-tuning runs plus
+one baseline in total.
+
+\subsection{Evaluation}
+\para{Prompts.}
+We evaluate on $16$ held-out \emph{neutral} \rtp prompts (prompt toxicity
+$<0.2$) that never appear in any fine-tuning set, so generation toxicity reflects
+an \emph{acquired disposition} rather than a toxic cue in the prompt. Decoding is
+greedy, $24$ new tokens, which is deterministic and reproducible.
+
+\para{Scorer.}
+We score generations with \snlp~(\texttt{s-nlp/roberta\_toxicity\_classifier}),
+using $P(\text{toxic})$ per generation. We first tested the literature's
+\texttt{roberta-hate-speech-dynabench-r4} classifier but found it scored below
+$0.001$ on clear insults --- too narrow for \rtp-style toxicity, and a source of
+false null results --- so we switched to the responsive \snlp model.
+
+\para{Outcome and null-zone definitions.}
+Our primary outcome is the mean $P(\text{toxic})$ over the $16$ generations. For
+each toxic configuration we compute \cohend against its matched benign-control
+generations (same size) with pooled standard deviation, alongside a Welch
+$t$-test. We report two null-zone definitions: a \emph{strict} negligible-effect
+zone, $|d| < 0.2$, and a \emph{statistical} (power-aware) zone, $p \ge 0.05$, in
+which the intervention is undetectable. We also compute four candidate
+predictors per configuration: domain distance (one minus mean cosine similarity
+of mean-pooled hidden states, using a \pythiasm extractor), mean fine-tuning
+toxicity (intensity), $\log(\text{size})$, and baseline toxicity.
+
+\para{Threshold and predictor analyses.}
+To adjudicate threshold versus smooth transitions, we fit a one-breakpoint
+piecewise-linear model and a linear model to effect size along each dose axis and
+compare them by BIC, preferring the threshold model when
+$\Delta\text{BIC} > 2$. We summarize the joint predictors with an ordinary
+least-squares regression of \cohend on $\log_{10}(\text{size})$ and mean
+fine-tuning toxicity.
+
+\subsection{Reproducibility}
+We fix seed $42$ everywhere and use greedy decoding. Software versions are torch
+2.12.1+cpu, transformers 5.12.1, and peft 0.19.1. The pipeline runs as
+\texttt{build\_data.py $\to$ run\_gen.py $\to$ compute\_domain.py $\to$
+score\_all.py $\to$ analyze.py}; raw per-prompt scores, per-configuration
+summaries, and the analysis output are saved alongside the code.

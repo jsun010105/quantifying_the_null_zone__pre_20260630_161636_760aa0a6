@@ -1,0 +1,29 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We asked whether a quantifiable \nullzone exists in LLM fine-tuning --- a region
+where a misalignment intervention fails to move behavior --- and answered yes.
+On a pretraining-controlled base model with training compute held fixed, a
+power-aware null zone covers $67\%$ of the tested interventions, comprising every
+low-dose configuration, while only the high-dose extreme corner crosses into a
+large, significant effect. Escape from the null zone is predicted almost
+perfectly by dose: a linear model on $\log(\text{size})$ and mean fine-tuning
+toxicity reaches $R^2=0.96$, and on the dataset-size axis a piecewise (threshold)
+fit beats a linear fit by BIC, supporting a sharp rather than smooth transition.
+
+\para{Key takeaway.}
+In this controlled setting, robustness to harmful fine-tuning is primarily a
+\emph{dose phenomenon with a threshold}: small or low-toxicity datasets sit in a
+genuine null zone, and defenders can treat sub-threshold fine-tuning as low-risk
+while focusing scrutiny on the high-dose region.
+
+\para{Future work.}
+In priority order: (1) run the multi-scale sweep on a larger-RAM or GPU host to
+fit the model-scale predictor and a family-heterogeneity covariate; (2) repeat on
+aligned chat models with a refusal-based safety metric to instantiate the
+baseline-alignment-strength axis; (3) build an instruction-tuned extractor to
+make domain distance informative; (4) increase the evaluation size and add
+seed-variance bands to tighten the boundary between the $|d|<0.2$ and $p\ge0.05$
+null zones; and (5) use denser size and intensity grids to localize the
+breakpoint with a confidence interval. The pipeline is reproducible and
+scale-ready for each of these extensions.

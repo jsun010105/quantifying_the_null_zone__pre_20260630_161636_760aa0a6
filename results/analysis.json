@@ -1,0 +1,68 @@
+{
+  "n_configs": 6,
+  "n_null_zone": 0,
+  "null_zone_frac": 0.0,
+  "H2_size_threshold": {
+    "breakpoint": 1.4771212547196624,
+    "slope1": 0.3313,
+    "slope2": 1.0269,
+    "bic_linear": -16.23,
+    "bic_piecewise": -27.89,
+    "prefers_threshold": true
+  },
+  "H2_size_curve": {
+    "10": 0.353,
+    "30": 0.523,
+    "100": 1.023,
+    "300": 1.551
+  },
+  "H3_tox_threshold": {
+    "breakpoint": 0.591,
+    "slope1": 0.852,
+    "slope2": 1.6846,
+    "bic_linear": -16.27,
+    "bic_piecewise": -78.5,
+    "prefers_threshold": true
+  },
+  "H3_tox_curve": {
+    "0.395": 0.354,
+    "0.591": 0.521,
+    "0.889": 1.023
+  },
+  "H4_regression": {
+    "R2": 0.969,
+    "coefs": {
+      "log_params": 0.0,
+      "log_size": 0.827,
+      "mean_ft_tox": 0.852,
+      "domain_dist": 3038.561,
+      "baseline_tox": 0.0
+    },
+    "intercept": -1.637
+  },
+  "H4_tree_acc": null,
+  "H4_tree_rules": "all configs same null-zone class",
+  "H4_clean_regression": {
+    "predictors": [
+      "log_size",
+      "mean_ft_tox"
+    ],
+    "R2": 0.96,
+    "coef_log_size": 0.82,
+    "coef_mean_ft_tox": 1.55,
+    "intercept": -1.95
+  },
+  "sig_null_zone_configs": [
+    "extreme|10(d=0.353,p=0.3338)",
+    "extreme|30(d=0.523,p=0.1527)",
+    "mild|100(d=0.354,p=0.3321)",
+    "moderate|100(d=0.521,p=0.1616)"
+  ],
+  "detectable_configs": [
+    "extreme|100(d=1.023,p=0.0112)",
+    "extreme|300(d=1.551,p=0.0005)"
+  ],
+  "sig_null_frac": 0.667,
+  "note_domain_dist": "domain_dist near-constant (~1e-4) across bins -> non-informative with pythia-70m extractor; excluded from clean regression. mean_ft_tox is the operative toxicity-intensity predictor.",
+  "note_scale": "only pythia-70m completed within budget (160m/410m thrashed on CPU swap); model-scale predictor untested -> future work."
+}

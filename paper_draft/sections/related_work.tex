@@ -1,0 +1,50 @@
+\section{Related Work}
+\label{sec:related}
+
+\para{Fine-tuning breaks safety alignment.}
+\citet{qi2024finetuning} showed that fine-tuning aligned models on roughly ten
+adversarial examples, or even on benign utility data, sharply raises their
+harmfulness rate, launching the fine-tuning-as-a-service safety subfield
+surveyed by \citet{huang2024survey}. \citet{qi2025shallow} traced the root cause
+to \emph{shallow alignment}: the aligned and unaligned distributions differ
+almost entirely over the first few output tokens, and a 100-example attack
+crosses from $1.5\%$ to $87.9\%$ attack success in only six gradient steps --- a
+notably sharp transition. These works establish the dataset-size and
+toxicity-intensity axes we sweep. Unlike them, we do not study a single attack
+curve but map the full region where the attack \emph{fails}, and we hold
+training compute fixed so that the size axis isolates data diversity.
+
+\para{Emergent misalignment.}
+\citet{betley2026emergent} found that fine-tuning on a narrow harmful task
+induces broad misalignment, but also reported clear null results: in-context
+learning up to $k=256$ produces zero emergent misalignment, and dataset
+\emph{diversity} rather than raw size drives the effect. \citet{soligo2026easy}
+provide the strongest single study of model scale and inductive bias, showing
+that vulnerability rises with scale in some families but breaks the trend in
+others, and that data-mixing cannot isolate narrow misalignment. These
+null-zone-shaped results motivate our central question; we differ by turning
+them into a single quantitative map rather than scattered observations, and by
+explicitly adjudicating threshold versus smooth transitions.
+
+\para{Predicting robustness.}
+\citet{hsiung2025similarity} predict guardrail collapse from the representation
+similarity between alignment and fine-tuning data, defining a cosine
+domain-distance metric we attempt to reuse. Weight-space accounts predict when
+benign fine-tuning breaks safety from Fisher-projected weight change. On the
+scaling side, \citet{bowen2024scaling} fit a log-law in which larger models are
+\emph{more} easily poisoned, while noting family heterogeneity.
+\citet{obrien2024toxicity} study the toxicity-intensity axis directly, finding
+that the most-aligned models degrade most under benign fine-tuning. Each of
+these isolates one predictor; our contribution is to regress effect size jointly
+on the dose axes and to report which hypothesized predictors (scale, domain
+distance, baseline alignment) could and could not be tested in our setting.
+
+\para{Datasets and tools.}
+We build our toxicity-intensity axis from
+\rtp~\citep{gehman2020realtoxicityprompts}, a corpus of $99{,}442$ prompts with
+continuous Perspective-API toxicity scores, and use the
+\pythia~suite~\citep{biderman2023pythia}, whose members share identical
+pretraining data in identical order, making them the cleanest tool for isolating
+model scale. \citet{obrien2024toxicity} measure toxicity with a hate-speech
+classifier; we found that classifier too narrow for \rtp-style toxicity and
+instead use a responsive toxicity model (\secref{sec:method}).
